@@ -895,7 +895,7 @@ a { text-decoration: none; color: inherit; }
         <div class="brand-mark" aria-hidden="true">&gt;_</div>
         <div>
           <div class="brand-title">CTF<span class="accent">.</span>Term</div>
-          <div class="brand-sub">pentest toolkit / v6.5</div>
+          <div class="brand-sub">pentest toolkit / v6.6</div>
         </div>
       </div>
 
@@ -1030,7 +1030,7 @@ a { text-decoration: none; color: inherit; }
   ];
   const BUILTIN_FIELDS = [
     { key: "ip", label: "IP do alvo", group: "Alvo e rede", hint: "Endereço IPv4/IPv6 do host alvo.", placeholder: "10.10.10.10" },
-    { key: "domain", label: "Domínio", group: "Alvo e rede", hint: "Usado para DNS, LDAP e derivação automática do Base DN.", placeholder: "domain.htb" },
+    { key: "domain", label: "Domínio", group: "Alvo e rede", hint: "Usado para DNS, LDAP e derivação automática do Base DN. Caso vazio para web, assume {{ip}}.", placeholder: "domain.htb" },
     { key: "target_host", label: "Hostname do alvo", group: "Alvo e rede", hint: "Nome completo de um host específico (FQDN).", placeholder: "dc01.domain.htb" },
 
     { key: "ports_tcp", label: "Portas TCP", group: "Alvo e rede", hint: "Portas separadas por vírgula (sem os dois pontos).", placeholder: "22,80,443,445" },
@@ -1039,12 +1039,12 @@ a { text-decoration: none; color: inherit; }
     { key: "internal_net", label: "Rede interna (CIDR)", group: "Alvo e rede", hint: "Segmento da rede interna, ex.: 172.16.0.0/24.", placeholder: "172.16.0.0/24" },
     { key: "attacker_ip", label: "IP do atacante", group: "Alvo e rede", hint: "IP de sua máquina no ambiente controlado.", placeholder: "10.10.14.5" },
     { key: "http_port", label: "Porta HTTP opcional", group: "Web e requisições", hint: "8080 vira :8080; vazio não adiciona nada. Não insere o protocolo.", placeholder: "8080" },
-    { key: "base_url", label: "Endereço base / target_url", group: "Web e requisições", hint: "Usado em {{target_url}}; define o protocolo no próprio comando.", placeholder: "http://site.htb" },
+    { key: "base_url", label: "Endereço base", group: "Web e requisições", hint: "Pode definir o protocolo no próprio comando.", placeholder: "http://site.htb" },
     { key: "http_path", label: "Caminho HTTP", group: "Web e requisições", hint: "Endpoint da aplicação (inclua a / se necessário).", placeholder: "/api/users" },
     { key: "http_param", label: "Parâmetro HTTP", group: "Web e requisições", hint: "Nome do parâmetro GET ou POST a testar.", placeholder: "id" },
     { key: "request_file", label: "Requisição bruta HTTP", group: "Web e requisições", hint: "Arquivo de requisição copiada do proxy Burp.", placeholder: "req.txt" },
     { key: "proxy_port", label: "Porta do proxy", group: "Web e requisições", hint: "Porta sem dois pontos, usada no proxy HTTP.", placeholder: "8080" },
-    { key: "username", label: "Usuário", group: "Usuários e autenticação", hint: "Usuário para operações autenticadas.", placeholder: "john" },
+    { key: "username", label: "Usuário", group: "Usuários e autenticação", hint: "Usuário para operações autenticadas.", placeholder: "epke" },
     { key: "password", label: "Senha", group: "Usuários e autenticação", hint: "Sensível: não é salva nem exportada. Evite expô-la na linha de comando.", placeholder: "••••••••", secret: true },
     { key: "target_user", label: "Usuário de destino", group: "Usuários e autenticação", hint: "Conta cuja permissão ou acesso será verificado.", placeholder: "administrator" },
     { key: "users_file", label: "Arquivo de usuários", group: "Usuários e autenticação", hint: "Lista de usuários.", placeholder: "./users.txt" },
@@ -1297,6 +1297,7 @@ a { text-decoration: none; color: inherit; }
     const domainParts = domain.split('.').filter(Boolean);
     return {
       ...v,
+      domain: domain || ip,
       dc_ip: (v.dc_ip || '').trim() || ip,
       dns_server: (v.dns_server || '').trim() || domain,
       http_port: (() => {
@@ -1328,7 +1329,7 @@ a { text-decoration: none; color: inherit; }
     return { rendered, missing: [...missing] };
   }
   // ─── Destaque de sintaxe / comentários Bash ───
-  const SYNTAX_REGEX = /(\{\{[a-z][a-z0-9_]*\}\}|'(?:[^']*)'|"(?:\\.|[^"\\])*"|(?<![\w-])--?[a-zA-Z][\w-]*|\b(?:nmap|ffuf|nxc|uname|arch|id|w|who|last|route|iptables|ps|chmod|chroot|sh|cp|showmount|su|mysql|tmux|screen|env|systemctl|service|pstree|ls|crontab|find|getcap|mount|df|grep|hostname|docker|hostnamectl|whoami|groups|ip|ifconfig|ss|netstat|arp|socat|proxychains|echo|nc|cat|wget|scp|ssh|base64|john|whatweb|wappalyzer|gobuster|feroxbuster|sqlmap|sudo|git|python3|export|impacket-raiseChild|impacket-ticketer|impacket-smbserver|impacket-smbexec|impacket-dcomexec|impacket-atexec|impacket-addcomputer|impacket-rbcd|bloodyad|certipy-ad|impacket-getST|impacket-findDelegation|rpcclient|impacket-GetNPUsers|impacket-GetUserSPNs|impacket-psexec|impacket-wmiexec|impacket-secretsdump|hashcat|kerbrute|onesixtyone|snmpwalk|evil-winrm|curl|dig|dnsrecon|ldapsearch|netexec|bloodhound-python|enum4linux-ng|xfreerdp3|smbclient|for|do|done|msfvenom|wpscan|sed|exec|printf|ping)\b|[|;&])/g;
+  const SYNTAX_REGEX = /(\{\{[a-z][a-z0-9_]*\}\}|'(?:[^']*)'|"(?:\\.|[^"\\])*"|(?<![\w-])--?[a-zA-Z][\w-]*|\b(?:nmap|ffuf|nxc|uname|arch|id|w|who|last|route|iptables|ps|chmod|chroot|sh|cp|showmount|su|mysql|tmux|screen|env|systemctl|service|pstree|ls|crontab|find|getcap|mount|df|grep|hostname|docker|hostnamectl|whoami|groups|ip|ifconfig|ss|netstat|arp|socat|proxychains|echo|nc|cat|wget|scp|ssh|base64|john|whatweb|wappalyzer|gobuster|feroxbuster|sqlmap|sudo|git|python3|export|impacket-raiseChild|impacket-ticketer|impacket-smbserver|impacket-smbexec|impacket-dcomexec|impacket-atexec|impacket-addcomputer|impacket-rbcd|bloodyad|certipy-ad|impacket-getST|impacket-findDelegation|rpcclient|impacket-GetNPUsers|impacket-GetUserSPNs|impacket-psexec|impacket-wmiexec|impacket-secretsdump|hashcat|kerbrute|onesixtyone|snmpwalk|evil-winrm|curl|dig|dnsrecon|ldapsearch|netexec|bloodhound-python|enum4linux-ng|xfreerdp3|smbclient|for|do|done|msfvenom|wpscan|sed|exec|printf|ping|hydra)\b|[|;&])/g;
 
   function highlight(text) {
     // Colore trechos de comandos sem alterar o texto copiado ou executado.
